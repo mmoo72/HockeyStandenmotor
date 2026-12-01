@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as ZoekenRouteImport } from './routes/zoeken'
 import { Route as SitemapRouteImport } from './routes/sitemap'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as CategoryRouteImport } from './routes/$category'
@@ -16,6 +17,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CategoryRegionRouteImport } from './routes/$category.$region'
 import { Route as CategoryPhaseRegionRouteImport } from './routes/$category.$phase.$region'
 
+const ZoekenRoute = ZoekenRouteImport.update({
+  id: '/zoeken',
+  path: '/zoeken',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapRoute = SitemapRouteImport.update({
   id: '/sitemap',
   path: '/sitemap',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/$category': typeof CategoryRouteWithChildren
   '/about': typeof AboutRoute
   '/sitemap': typeof SitemapRoute
+  '/zoeken': typeof ZoekenRoute
   '/$category/$region': typeof CategoryRegionRoute
   '/$category/$phase/$region': typeof CategoryPhaseRegionRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/$category': typeof CategoryRouteWithChildren
   '/about': typeof AboutRoute
   '/sitemap': typeof SitemapRoute
+  '/zoeken': typeof ZoekenRoute
   '/$category/$region': typeof CategoryRegionRoute
   '/$category/$phase/$region': typeof CategoryPhaseRegionRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/$category': typeof CategoryRouteWithChildren
   '/about': typeof AboutRoute
   '/sitemap': typeof SitemapRoute
+  '/zoeken': typeof ZoekenRoute
   '/$category/$region': typeof CategoryRegionRoute
   '/$category/$phase/$region': typeof CategoryPhaseRegionRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/$category'
     | '/about'
     | '/sitemap'
+    | '/zoeken'
     | '/$category/$region'
     | '/$category/$phase/$region'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/$category'
     | '/about'
     | '/sitemap'
+    | '/zoeken'
     | '/$category/$region'
     | '/$category/$phase/$region'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/$category'
     | '/about'
     | '/sitemap'
+    | '/zoeken'
     | '/$category/$region'
     | '/$category/$phase/$region'
   fileRoutesById: FileRoutesById
@@ -104,10 +116,18 @@ export interface RootRouteChildren {
   CategoryRoute: typeof CategoryRouteWithChildren
   AboutRoute: typeof AboutRoute
   SitemapRoute: typeof SitemapRoute
+  ZoekenRoute: typeof ZoekenRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/zoeken': {
+      id: '/zoeken'
+      path: '/zoeken'
+      fullPath: '/zoeken'
+      preLoaderRoute: typeof ZoekenRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemap': {
       id: '/sitemap'
       path: '/sitemap'
@@ -172,6 +192,7 @@ const rootRouteChildren: RootRouteChildren = {
   CategoryRoute: CategoryRouteWithChildren,
   AboutRoute: AboutRoute,
   SitemapRoute: SitemapRoute,
+  ZoekenRoute: ZoekenRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

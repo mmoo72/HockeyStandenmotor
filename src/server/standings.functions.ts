@@ -1,6 +1,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { createServerFn } from "@tanstack/react-start";
+import { CATEGORIES } from "@/config/poules";
 
 const BASE = "https://app.hockeyweerelt.nl";
 
@@ -302,4 +303,35 @@ export const getPouleStandings = createServerFn({ method: "GET" })
       inflight.set(data.pouleId, promise);
     }
     return promise;
+  });
+
+export const searchPoulesByClub = createServerFn({ method: "GET" })
+  .inputValidator((data: { club: string }) => {
+    const club = data.club.trim();
+    if (!club) throw new Error("Vul een clubnaam in");
+    return { club };
+  })
+  .handler(async ({ data }): Promise<Extract<PouleResult, { ok: true }>[]> => {
+    const pouleIds = [...new Set(CATEGORIES.flatMap((category) =>
+      category.groups.flatMap((group) => group.pouleIds),
+    ))];
+    const searchTerm = data.club.toLocaleLowerCase("nl-NL");
+    const results: Extract<PouleResult, { ok: true }>[] = [];
+    for (let offset = 0; offset < pouleIds.length; offset += 50) {
+      const batch = await Promise.all(
+        pouleIds.slice(offset, offset + 50).map((pouleId) => readPouleFile(pouleId)),
+      );
+      results.push(
+        ...batch.filter(
+          (result): result is Extract<PouleResult, { ok: true }> =>
+            result?.ok === true &&
+            [
+              ...result.data.standings.map((row) => row.team.name),
+              ...result.data.matches.flatMap((match) => [match.home.name, match.away.name]),
+            ].some((teamName) => teamName.toLocaleLowerCase("nl-NL").includes(searchTerm)),
+        ),
+      );
+    }
+
+    return results;
   });

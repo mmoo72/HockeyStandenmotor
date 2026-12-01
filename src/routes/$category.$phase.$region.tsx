@@ -1,6 +1,7 @@
 import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   getCategory,
+  getDisplayMode,
   getGroup,
   getPhase,
   type Category,
@@ -88,7 +89,11 @@ function PhaseRegionPage() {
         ))}
       </div>
 
-      <StandingsView title={`${category.label} — ${phase.label} — ${group.label}`} pouleIds={group.pouleIds} />
+      <StandingsView
+        title={`${category.label} — ${phase.label} — ${group.label}`}
+        pouleIds={group.pouleIds}
+        displayMode={getDisplayMode(category, group.key)}
+      />
     </div>
   );
 }

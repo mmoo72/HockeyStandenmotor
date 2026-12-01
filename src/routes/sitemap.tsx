@@ -26,9 +26,16 @@ function SitemapPage() {
 
       <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
         {CATEGORIES.map((category) => {
-          const defaultPhase = category.phases?.[0];
+          const defaultPhase =
+            category.phases?.find((phase) => phase.key === category.defaultPhaseKey) ??
+            category.phases?.[0];
           const defaultGroup = defaultPhase
-            ? category.groups.find((group) => defaultPhase.groupKeys.includes(group.key))
+            ? category.groups.find(
+                (group) =>
+                  group.key === category.defaultGroupKey &&
+                  defaultPhase.groupKeys.includes(group.key),
+              ) ??
+              category.groups.find((group) => defaultPhase.groupKeys.includes(group.key))
             : category.groups[0];
           const phaseGroupKeys = new Set(category.phases?.flatMap((phase) => phase.groupKeys) ?? []);
           const unassignedGroups = category.groups.filter((group) => !phaseGroupKeys.has(group.key));

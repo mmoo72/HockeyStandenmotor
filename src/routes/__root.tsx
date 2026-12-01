@@ -119,7 +119,16 @@ useEffect(() => {
   className="sticky top-[60px] h-screen overflow-y-auto border-r bg-background flex flex-col gap-1 p-4"
   style={{ width: sidebarWidth }}
 >
-          {CATEGORIES.map((c) => (
+      <Link
+        to="/zoeken"
+        className="px-3 py-1.5 rounded-md text-sm font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+        activeProps={{
+          className: "px-3 py-1.5 rounded-md text-sm font-medium bg-foreground text-background",
+        }}
+      >
+        Club zoeken
+      </Link>
+      {CATEGORIES.map((c) => (
             <Link
               key={c.key}
               to="/$category"
